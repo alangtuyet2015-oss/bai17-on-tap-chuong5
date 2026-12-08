@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BÀI 17 · ÔN TẬP CHƯƠNG 5</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#ffffff;
+  --brand:#2563eb;
+  --brand-dark:#1e40af;
+  --brand-soft:#dbeafe;
+  --accent:#f59e0b;
+  --accent-soft:#fef3c7;
+  --ok:#16a34a;
+  --bad:#dc2626;
+  --ink:#0f172a;
+  --line:#cbd5e1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:"Times New Roman",Times,serif;background:#eef2ff;color:var(--ink);line-height:1.5}
+button,input,select,textarea{font-family:inherit}
+
+/* Header tối ưu điện thoại & OLM */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(90deg,#0f172a,#1e40af,#2563eb);
+  color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  box-shadow:0 2px 10px rgba(15,23,42,.25);
+}
+.topbar .t{font-weight:900;font-size:clamp(14px,2.2vw,17px)}
+.topbar .sub{font-size:12.5px;opacity:.9}
+.badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;font-weight:800;font-size:13px}
+.badge.gold{background:var(--accent);color:#3f2d00;border-color:var(--accent)}
+
+/* Thanh chuyển nhanh 4 Hoạt động (45 phút) */
+.act-tabs{
+  max-width:1100px;margin:10px auto 0;padding:0 10px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+@media(max-width:760px){.act-tabs{grid-template-columns:repeat(2,1fr)}}
+.act-tab{
+  cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:12px;
+  padding:8px 10px;text-align:left;transition:.15s;position:relative;
+}
+.act-tab:hover{border-color:var(--brand)}
+.act-tab.active{background:var(--brand-dark);color:#fff;border-color:var(--brand-dark);box-shadow:0 4px 12px rgba(30,64,175,.3)}
+.act-tab.done::after{content:"✔";position:absolute;top:6px;right:8px;background:#22c55e;color:#fff;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.act-tab .a-num{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase}
+.act-tab.active .a-num{color:#fde08a}
+.act-tab .a-name{font-size:14px;font-weight:900;margin-top:2px;line-height:1.25}
+
+/* Khung chính */
+.wrap{max-width:1100px;margin:10px auto 24px;padding:0 10px}
+
+/* Khung trình phát Video tương tác */
+.player-box{
+  background:#0b1120;border-radius:16px;overflow:hidden;
+  border:2px solid #334155;box-shadow:0 10px 28px rgba(15,23,42,.22);
+}
+.video-stage{
+  position:relative;background:radial-gradient(circle at 20% 15%,#1e3a8a 0%,#0f172a 70%,#020617 100%);
+  color:#fff;padding:16px 18px 54px;min-height:430px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.act-pill{background:var(--accent);color:#3f2d00;font-weight:900;padding:4px 13px;border-radius:99px;font-size:13.5px}
+.live-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:99px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#ef4444;animation:pulse 1.1s infinite}
+.dot.paused{background:#94a3b8;animation:none}
+@keyframes pulse{50%{opacity:.25}}
+
+/* Phụ đề lời thoại GV dưới đáy video */
+.sub-bar{
+  position:absolute;left:12px;right:12px;bottom:8px;z-index:5;
+  background:rgba(2,6,23,.86);border:1px solid rgba(255,255,255,.22);border-radius:10px;
+  padding:6px 12px;font-size:clamp(13.5px,1.7vw,16px);color:#f8fafc;text-align:center;
+}
+.sub-bar b{color:#fde047}
+
+/* Thanh điều khiển Video + Timeline có điểm dừng */
+.v-controls{background:#0f172a;padding:8px 14px 12px;color:#fff;border-top:1px solid #334155}
+.v-timeline{position:relative;height:26px;display:flex;align-items:center;cursor:pointer;margin-bottom:6px}
+.v-track{position:relative;width:100%;height:8px;background:#334155;border-radius:99px}
+.v-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#f59e0b);border-radius:99px;transition:width .2s linear}
+.v-marker{
+  position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);border:2.5px solid #fff;transform:translate(-50%,-50%);
+  cursor:pointer;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.45);
+}
+.v-marker.done{background:#22c55e}
+.v-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v-left,.v-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vbtn{
+  cursor:pointer;border:1px solid #475569;background:#1e293b;color:#fff;
+  border-radius:8px;padding:6px 11px;font-size:14px;font-weight:800;
+}
+.vbtn:hover{background:#334155}
+.vbtn.play{background:var(--accent);color:#3f2d00;border-color:var(--accent);font-size:15px;padding:6px 15px}
+
+/* Nội dung từng Hoạt động bên trong màn hình Video */
+.act-panel{display:none;animation:fade .3s ease}
+.act-panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card-light{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;margin:8px 0;border:2px solid #cbd5e1;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.card-dark{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+.timer-badge{
+  display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;
+  border:2px solid #f59e0b;border-radius:99px;padding:4px 14px;font-weight:900;font-size:18px;
+}
+.timer-badge.urgent{background:#fee2e2;color:#b91c1c;border-color:#dc2626;animation:pulse .7s infinite}
+
+.btn{cursor:pointer;border:none;border-radius:99px;font-weight:800;font-size:15px;padding:9px 18px;transition:.12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.yellow{background:var(--accent);color:#3f2d00}
+.btn.green{background:var(--ok);color:#fff}
+.btn.coral{background:#f43f5e;color:#fff}
+.btn.ghost{background:#f1f5f9;color:var(--ink);border:1.5px solid #94a3b8}
+.btn.sm{padding:6px 13px;font-size:13.5px}
+
+/* Sơ đồ tư duy khuyết 4 mảnh ghép (Hoạt động 2) */
+.mm-tree{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:720px){.mm-tree{grid-template-columns:1fr}}
+.mm-branch{background:rgba(255,255,255,.95);color:var(--ink);border-radius:12px;padding:12px;border:2px solid #93c5fd}
+.mm-branch h4{margin:0 0 8px;color:var(--brand-dark);font-size:17px;border-bottom:1.5px solid #dbeafe;padding-bottom:4px}
+.mm-list{list-style:none;padding:0;margin:0;font-size:15.5px}
+.mm-list li{padding:5px 0;border-bottom:1px dashed #e2e8f0}
+.mm-slot{
+  display:inline-block;background:#fef3c7;color:#b45309;border:2px dashed #d97706;
+  border-radius:8px;padding:3px 10px;font-weight:900;cursor:pointer;transition:.15s;
+}
+.mm-slot:hover{background:#fde68a}
+.mm-slot.filled{background:#dcfce7;color:#14532d;border:2px solid #16a34a;cursor:default}
+.chip-bank{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{
+  cursor:pointer;background:var(--accent);color:#3f2d00;font-weight:900;
+  padding:6px 14px;border-radius:99px;border:2px solid #b45309;font-size:15px;
+}
+.chip.used{opacity:.35;pointer-events:none;text-decoration:line-through}
+
+/* Nút A B C D lớn tối ưu cho Điện thoại (Hoạt động 3 - Olympia) */
+.abcd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:560px){.abcd-grid{grid-template-columns:1fr}}
+.abcd-btn{
+  cursor:pointer;background:#fff;color:var(--ink);border:2.5px solid #94a3b8;
+  border-radius:12px;padding:12px 14px;text-align:left;font-size:16.5px;display:flex;align-items:center;gap:10px;transition:.12s;
+}
+.abcd-btn:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft)}
+.abcd-btn .let{
+  width:36px;height:36px;border-radius:50%;background:var(--brand-dark);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex-shrink:0;
+}
+.abcd-btn.correct{background:#dcfce7;border-color:var(--ok);color:#14532d;font-weight:800}
+.abcd-btn.correct .let{background:var(--ok)}
+.abcd-btn.wrong{background:#fee2e2;border-color:var(--bad);color:#7f1d1d}
+.abcd-btn.wrong .let{background:var(--bad)}
+
+/* Bảng Đúng/Sai */
+.tf-tbl{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:6px}
+.tf-tbl th,.tf-tbl td{border:1.5px solid #cbd5e1;padding:7px 9px;text-align:left}
+.tf-tbl th{background:var(--brand-dark);color:#fff;text-align:center}
+.tf-tbl td.c{text-align:center;width:68px}
+.tf-btn{cursor:pointer;padding:4px 10px;border-radius:99px;border:2px solid #94a3b8;background:#fff;font-weight:800}
+.tf-btn.sel{background:var(--brand);color:#fff;border-color:var(--brand-dark)}
+
+/* Hộp phản hồi */
+.fb-box{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-size:15.5px}
+.fb-box.show{display:block}
+.fb-box.ok{background:#dcfce7;border:1.5px solid var(--ok);color:#14532d}
+.fb-box.bad{background:#fee2e2;border:1.5px solid var(--bad);color:#7f1d1d}
+
+/* Thanh Check-out 1 -> 5 */
+.rate-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.rate-btn{
+  cursor:pointer;width:54px;height:54px;border-radius:14px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font-size:20px;font-weight:900;transition:.15s;
+}
+.rate-btn:hover,.rate-btn.sel{background:var(--accent);color:#3f2d00;border-color:#b45309;transform:scale(1.08)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="t">BÀI 17 · ÔN TẬP CHƯƠNG 5</div>
+  </div>
+  <div class="badges">
+    <span class="badge" id="progBadge">📍 Hoạt động: 1 / 5</span>
+    <span class="badge gold" id="totalScoreBadge">⭐ Điểm tương tác: 0</span>
+  </div>
+</header>
+
+<!-- THANH CHUYỂN NHANH THEO ĐÚNG KỊCH BẢN 45 PHÚT -->
+<nav class="act-tabs" id="actTabs">
+  <button class="act-tab active" onclick="switchAct(0)">
+    <div class="a-num">HĐ 1 · 5 phút</div>
+    <div class="a-name">1. Nhìn hình bắt bệnh</div>
+  </button>
+  <button class="act-tab" onclick="switchAct(1)">
+    <div class="a-num">HĐ 2 · 12 phút</div>
+    <div class="a-name">2. Ghép mảnh sơ đồ tư duy</div>
+  </button>
+  <button class="act-tab" onclick="switchAct(2)">
+    <div class="a-num">HĐ 3 (Chặng 1) · 7 phút</div>
+    <div class="a-name">3. Olympia 10s (A/B/C/D)</div>
+  </button>
+  <button class="act-tab" onclick="switchAct(3)">
+    <div class="a-num">HĐ 3 (Chặng 2) · 11 phút</div>
+    <div class="a-name">4. Bài tập SGK &amp; Đúng/Sai</div>
+  </button>
+  <button class="act-tab" onclick="switchAct(4)">
+    <div class="a-num">HĐ 4 · 10 phút</div>
+    <div class="a-name">5. Pin Zn–Sn &amp; Check-out</div>
+  </button>
+</nav>
+
+<main class="wrap">
+  <div class="player-box" id="playerBox">
+    <div class="video-stage">
+      <div class="stage-head">
+        <span class="act-pill" id="stageActTag">Hoạt động 1 (5 phút) · Khởi động</span>
+        <div class="live-pill">
+          <span class="dot paused" id="liveDot"></span>
+          <span id="liveStatus">Bấm ▶ Phát lời giảng hoặc tương tác trực tiếp trên màn hình</span>
+        </div>
+      </div>
+
+      <!-- ==================== HOẠT ĐỘNG 1: NHÌN HÌNH BẮT BỆNH (5 PHÚT) ==================== -->
+      <section class="act-panel active" id="act0">
+        <div class="grid2">
+          <div class="card-light" style="text-align:center">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+              <b style="color:var(--brand-dark);font-size:17px">📸 Hình ảnh thực tế</b>
+              <span class="timer-badge" id="t30">⏱ 30s</span>
+            </div>
+            <img src="data:image/jpeg;base64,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" alt="Bình ắc quy Đồng Nai N100" style="max-width:100%;max-height:215px;border-radius:10px;border:1.5px solid #cbd5e1">
+            <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+              <button class="btn primary sm" onclick="startTimer30()">▶ Đếm ngược 30 giây</button>
+              <button class="btn yellow sm" onclick="toggleSlide3()">👁 Chốt đáp án</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-light">
+              <h3 style="margin:0 0 6px;color:var(--brand-dark)">💬 Tương tác nhanh: “Nhìn hình bắt bệnh”</h3>
+              <p style="margin:0 0 8px;font-size:15.5px">Trong <b>30 giây</b>, em hãy gõ nhanh tên gọi của thiết bị trong hình kèm <b>1 ưu điểm</b> hoặc <b>1 nhược điểm</b>:</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <input id="act1Input" type="text" placeholder="VD: Ắc quy chì - giá rẻ nhưng nặng, ô nhiễm chì..." style="flex:1;min-width:180px;padding:9px 12px;border:2px solid #94a3b8;border-radius:10px;font-size:15.5px">
+                <button class="btn green sm" onclick="submitAct1()">Gửi trả lời</button>
+              </div>
+              <div class="fb-box" id="act1Fb"></div>
+            </div>
+
+            <div class="card-light" id="slide3Box" style="display:none;border-color:var(--ok);background:#f0fdf4">
+              <h4 style="margin:0 0 6px;color:#15803d;font-size:17px">✅ Chuẩn hóa kiến thức: ẮC QUY CHÌ</h4>
+              <div class="grid2" style="align-items:start;font-size:15px">
+                <div>
+                  <b style="color:#15803d">👍 Ưu điểm:</b>
+                  <ul style="margin:4px 0;padding-left:18px">
+                    <li>Dễ sản xuất, giá thành thấp.</li>
+                    <li>Hoạt động ổn định.</li>
+                    <li>Dễ thu hồi H₂SO₄ và chì (Pb) để tái chế.</li>
+                  </ul>
+                </div>
+                <div>
+                  <b style="color:#b91c1c">⚠️ Nhược điểm:</b>
+                  <ul style="margin:4px 0;padding-left:18px">
+                    <li>Nặng, tuổi thọ thấp (trung bình ~1 năm).</li>
+                    <li><b>Gây ô nhiễm môi trường và ngộ độc chì</b> ở các làng nghề tái chế ắc quy cũ.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOẠT ĐỘNG 2: GHÉP MẢNH SƠ ĐỒ TƯ DUY (12 PHÚT) ==================== -->
+      <section class="act-panel" id="act1">
+        <div class="card-dark">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <b style="color:#fde047;font-size:18px">🧩 Sơ đồ tư duy Chương 5: PIN ĐIỆN VÀ ĐIỆN PHÂN</b>
+              <div style="font-size:14.5px;color:#e2e8f0">Cách chơi: Bấm chọn 1 mảnh ghép màu vàng bên dưới rồi bấm vào ô <b>[?1] – [?4]</b> tương ứng trên sơ đồ (phản xạ 5 giây)!</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="timer-badge" id="t5s" style="font-size:15px;padding:3px 10px">⏱ 5s</span>
+              <button class="btn yellow sm" onclick="start5s()">▶ Đếm 5s</button>
+              <button class="btn ghost sm" onclick="revealAllMM()">👁 Mở hết sơ đồ</button>
+            </div>
+          </div>
+
+          <div class="chip-bank" id="chipBank">
+            <span class="chip" data-val="Cặp oxi hóa – khử" onclick="pickChip(this)"> mảnh A: Cặp oxi hóa – khử</span>
+            <span class="chip" data-val="Pin Galvani" onclick="pickChip(this)">mảnh B: Pin Galvani</span>
+            <span class="chip" data-val="Nguyên tắc (thứ tự) điện phân" onclick="pickChip(this)">mảnh C: Nguyên tắc (thứ tự) điện phân</span>
+            <span class="chip" data-val="Mạ điện" onclick="pickChip(this)">mảnh D: Mạ điện</span>
+          </div>
+
+          <div class="mm-tree">
+            <div class="mm-branch">
+              <h4>⚡ Nhánh 1: Thế điện cực &amp; Nguồn điện hóa học</h4>
+              <ul class="mm-list">
+                <li>• <span class="mm-slot" data-ans="Cặp oxi hóa – khử" onclick="fillSlot(this)">[?1] Bấm để ghép</span> (Mⁿ⁺ + ne ⇌ M)</li>
+                <li>• <b>Thế điện cực chuẩn (E°):</b> Điện cực, Thế điện cực chuẩn (V), Ý nghĩa của thế điện cực chuẩn (so sánh tính khử/oxi hóa).</li>
+                <li>• <b>Pin điện hóa:</b> Phản ứng oxi hóa – khử và dòng điện; <span class="mm-slot" data-ans="Pin Galvani" onclick="fillSlot(this)">[?2] Bấm để ghép</span>.</li>
+                <li>• <b>Một số loại pin khác:</b> Ắc quy chì, pin nhiên liệu, pin mặt trời...</li>
+              </ul>
+            </div>
+            <div class="mm-branch">
+              <h4>🔌 Nhánh 2: Điện phân</h4>
+              <ul class="mm-list">
+                <li>• <b>Hiện tượng điện phân:</b> Khái niệm; <span class="mm-slot" data-ans="Nguyên tắc (thứ tự) điện phân" onclick="fillSlot(this)">[?3] Bấm để ghép</span>.</li>
+                <li>• <b>Ứng dụng của phương pháp điện phân:</b>
+                  <br>&nbsp;&nbsp;+ Sản xuất kim loại (Al, Na, Mg...)
+                  <br>&nbsp;&nbsp;+ Tinh chế kim loại (Cu...)
+                  <br>&nbsp;&nbsp;+ <span class="mm-slot" data-ans="Mạ điện" onclick="fillSlot(this)">[?4] Bấm để ghép</span> (mạ Au, Ag, Ni, Cr...).
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="fb-box" id="mmFb"></div>
+        </div>
+
+        <!-- Chốt 2 quy tắc "sống còn" -->
+        <div class="card-light">
+          <h4 style="margin:0 0 6px;color:var(--brand-dark);font-size:17px">🔑 Tương tác chốt 2 quy tắc “sống còn” để làm bài tập:</h4>
+          <div class="grid2" style="align-items:start">
+            <div>
+              <div style="font-size:15px;font-weight:800;margin-bottom:4px">1. Công thức tính sức điện động chuẩn của pin (E là thế điện cực):</div>
+              <select id="rule1Sel" style="width:100%;padding:8px;border-radius:8px;border:2px solid #94a3b8;font-size:15px">
+                <option value="">-- Chọn công thức đúng --</option>
+                <option value="ok">E°pin = E°cathode − E°anode (E là thế điện cực; E°lớn − E°bé)</option>
+                <option value="w1">E°pin = E°anode − E°cathode</option>
+                <option value="w2">E°pin = E°cathode + E°anode</option>
+              </select>
+            </div>
+            <div>
+              <div style="font-size:15px;font-weight:800;margin-bottom:4px">2. Quá trình xảy ra tại các điện cực (cả pin điện &amp; điện phân):</div>
+              <select id="rule2Sel" style="width:100%;padding:8px;border-radius:8px;border:2px solid #94a3b8;font-size:15px">
+                <option value="">-- Chọn cụm từ khắc sâu --</option>
+                <option value="ok">Anode – Oxi hóa | Cathode – Khử</option>
+                <option value="w1">Anode – Khử | Cathode – Oxi hóa</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <button class="btn primary sm" onclick="checkRules()">✔ Chốt 2 quy tắc</button>
+            <div class="fb-box" id="ruleFb" style="margin:0;flex:1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOẠT ĐỘNG 3 - CHẶNG 1: OLYMPIA 10 GIÂY (7 PHÚT) ==================== -->
+      <section class="act-panel" id="act2">
+        <div class="card-light">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px">
+            <div>
+              <span class="act-pill" style="background:var(--brand-dark);color:#fff" id="olyProgress">🏔️ ĐƯỜNG LÊN ĐỈNH OLYMPIA · Câu 1 / 10</span>
+              <span style="font-size:14px;color:#475569;margin-left:6px">(Tối ưu điện thoại: Bấm chọn nhanh A, B, C hoặc D trong 10 giây!)</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="timer-badge" id="t10s">⏱ 10s</span>
+              <button class="btn yellow sm" onclick="startOlyTimer()">▶ Đếm 10s</button>
+            </div>
+          </div>
+
+          <div id="olyQuestion" style="font-size:19px;font-weight:900;color:#0f172a;margin:12px 0 8px"></div>
+          <div class="abcd-grid" id="olyOpts"></div>
+          <div class="fb-box" id="olyFb"></div>
+
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <button class="btn ghost sm" id="olyPrevBtn" onclick="stepOly(-1)">◀ Câu trước</button>
+            <span style="font-weight:800;color:var(--brand-dark)" id="olyScoreTxt">Đã trả lời đúng: 0 / 10</span>
+            <button class="btn primary sm" id="olyNextBtn" onclick="stepOly(1)">Câu tiếp theo ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOẠT ĐỘNG 3 - CHẶNG 2: BÀI TẬP SGK & ĐÚNG/SAI (11 PHÚT) ==================== -->
+      <section class="act-panel" id="act3">
+        <div class="card-light">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <b style="color:var(--brand-dark);font-size:18px">📝 Luyện tập</b>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="timer-badge" id="t6m">⏱ 06:00</span>
+              <button class="btn primary sm" id="btn6m" onclick="toggle6m()">▶ Bắt đầu 6 phút</button>
+            </div>
+          </div>
+
+          <!-- BÀI 1: Câu 1 SGK trang 20-21 -->
+          <div style="border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc">
+            <b style="color:var(--brand-dark);font-size:16.5px">Câu 1 (SGK trang 20):</b> Cho các cặp oxi hóa – khử:
+            <b>Al³⁺/Al (−1,676V); Ag⁺/Ag (+0,799V); Mg²⁺/Mg (−2,356V); Fe²⁺/Fe (−0,44V)</b>.
+            <div class="grid2" style="margin-top:8px;font-size:15px">
+              <div>
+                <b>a) Kim loại có tính khử mạnh nhất, yếu nhất lần lượt là:</b>
+                <select id="sgk1a" style="width:100%;padding:6px;margin-top:4px;border-radius:8px;border:1.5px solid #94a3b8">
+                  <option value="">-- Chọn đáp án --</option>
+                  <option value="A">A. Mg, Ag</option>
+                  <option value="B">B. Al, Ag</option>
+                  <option value="C">C. Al, Fe</option>
+                  <option value="D">D. Mg, Fe</option>
+                </select>
+              </div>
+              <div>
+                <b>b) Số kim loại khử được H⁺ (thành H₂) và c) khử được Ag⁺ (thành Ag):</b>
+                <select id="sgk1bc" style="width:100%;padding:6px;margin-top:4px;border-radius:8px;border:1.5px solid #94a3b8">
+                  <option value="">-- Chọn đáp án --</option>
+                  <option value="C">Ý b: 3 kim loại (Mg, Al, Fe) | Ý c: 3 kim loại (Mg, Al, Fe)</option>
+                  <option value="A">Ý b: 2 kim loại | Ý c: 3 kim loại</option>
+                  <option value="B">Ý b: 1 kim loại | Ý c: 4 kim loại</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- BÀI 2: Câu 2 SGK trang 22-23 -->
+          <div style="border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc">
+            <b style="color:var(--brand-dark);font-size:16.5px">Câu 2 (SGK trang 22):</b> Pin điện hóa tạo bởi <b>Pb²⁺/Pb (−0,126V)</b> và <b>Zn²⁺/Zn (−0,762V)</b> ở điều kiện chuẩn.
+            <div class="grid2" style="margin-top:8px;font-size:15px">
+              <div>
+                <b>a, b) Xác định điện cực &amp; PTHH khi pin hoạt động:</b>
+                <select id="sgk2ab" style="width:100%;padding:6px;margin-top:4px;border-radius:8px;border:1.5px solid #94a3b8">
+                  <option value="">-- Chọn đáp án --</option>
+                  <option value="ok">Anode (−): Zn; Cathode (+): Pb | PTHH: Zn + Pb²⁺ → Zn²⁺ + Pb</option>
+                  <option value="w1">Anode (−): Pb; Cathode (+): Zn | PTHH: Pb + Zn²⁺ → Pb²⁺ + Zn</option>
+                </select>
+              </div>
+              <div>
+                <b>c) Bấm máy tính sức điện động chuẩn E°pin (V):</b>
+                <input id="sgk2c" type="text" placeholder="Nhập số (VD: 0,636 hoặc 0,637)" style="width:100%;padding:6px 10px;margin-top:4px;border-radius:8px;border:1.5px solid #94a3b8">
+              </div>
+            </div>
+          </div>
+
+          <!-- BÀI 3: Câu 2 Đúng/Sai trang 30 -->
+          <div style="border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc">
+            <b style="color:var(--brand-dark);font-size:16.5px">Câu 3 (Trắc nghiệm Đúng – Sai):</b> Điện phân dung dịch NaCl bão hòa với điện cực than chì, <b>không có màng ngăn xốp</b>, trước khi nước bắt đầu bị điện phân ở cả hai điện cực thì dừng điện phân.
+            <table class="tf-tbl">
+              <tr><th>Phát biểu</th><th>Đúng</th><th>Sai</th></tr>
+              <tr>
+                <td>a) Dung dịch sau điện phân có khả năng diệt khuẩn và tẩy màu.</td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,0,true)">Đ</button></td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,0,false)">S</button></td>
+              </tr>
+              <tr>
+                <td>b) Thứ tự điện phân ở anode là H₂O, Cl⁻.</td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,1,true)">Đ</button></td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,1,false)">S</button></td>
+              </tr>
+              <tr>
+                <td>c) Số mol khí tạo ra ở anode bằng số mol khí tạo ra ở cathode.</td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,2,true)">Đ</button></td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,2,false)">S</button></td>
+              </tr>
+              <tr>
+                <td>d) Thứ tự điện phân ở cathode là H₂O, Na⁺.</td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,3,true)">Đ</button></td>
+                <td class="c"><button class="tf-btn" onclick="pickTF3(this,3,false)">S</button></td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn green" onclick="checkChang2()">✔ Nộp bài &amp; Chấm điểm Chặng 2</button>
+            <button class="btn yellow sm" onclick="document.getElementById('chang2Sol').classList.toggle('show')">👁 Chiếu lời giải chi tiết</button>
+          </div>
+          <div class="fb-box" id="chang2Fb"></div>
+          <div class="fb-box ok" id="chang2Sol">
+            <b>📌 Lời giải chuẩn hóa:</b><br>
+            • <b>Câu 1 SGK:</b> a) Mg mạnh nhất (E° = −2,356V), Ag yếu nhất (+0,799V) ⇒ <b>A</b>. b) E° &lt; 0 gồm Mg, Al, Fe ⇒ <b>3 kim loại (C)</b>. c) E° &lt; +0,799V gồm Mg, Al, Fe ⇒ <b>3 kim loại (C)</b>.<br>
+            • <b>Câu 2 SGK:</b> a) Anode: Zn; Cathode: Pb. b) Anode: Zn → Zn²⁺ + 2e; Cathode: Pb²⁺ + 2e → Pb; PTHH: Zn + Pb²⁺ → Zn²⁺ + Pb. c) <b>E°pin = −0,126 − (−0,762) = 0,636 V</b> (SGK: 0,637 V).<br>
+            • <b>Câu 3 Đúng/Sai:</b> <b>a) Đúng</b> (tạo nước Javel tẩy màu, diệt khuẩn); <b>b) Sai</b> (ở anode Cl⁻ điện phân trước H₂O); <b>c) Sai</b> (Cl₂ sinh ra tác dụng với NaOH trong dung dịch không màng ngăn); <b>d) Đúng</b> (ở cathode H₂O điện phân trước Na⁺).
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOẠT ĐỘNG 4: VẬN DỤNG PIN Zn-Sn & CHECK-OUT (10 PHÚT) ==================== -->
+      <section class="act-panel" id="act4">
+        <div class="grid2" style="align-items:start">
+          <div class="card-light">
+            <h3 style="margin:0 0 6px;color:var(--brand-dark)">🔋 Vận dụng: Pin Zn – Sn &amp; Cầu muối KNO₃</h3>
+            <p style="font-size:15px;margin:0 0 6px">Cho pin điện hóa gồm <b>Zn²⁺/Zn (E° = −0,762V)</b> và <b>Sn²⁺/Sn (E° = −0,137V)</b> nối bằng cầu muối <b>KNO₃</b> (E°pin = 0,625V).</p>
+            <svg viewBox="0 0 320 155" style="width:100%;max-width:320px;display:block;margin:0 auto;background:#0f172a;border-radius:10px;padding:6px">
+              <rect x="22" y="58" width="95" height="82" rx="6" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+              <rect x="203" y="58" width="95" height="82" rx="6" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+              <rect x="42" y="34" width="20" height="75" fill="#94a3b8"/><text x="52" y="27" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">Zn (Anode −)</text>
+              <rect x="258" y="34" width="20" height="75" fill="#cbd5e1"/><text x="268" y="27" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Sn (Cathode +)</text>
+              <path d="M95,78 L95,38 L225,38 L225,78" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+              <text x="160" y="22" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">Cầu muối KNO₃ (K⁺ / NO₃⁻)</text>
+              <text x="70" y="125" text-anchor="middle" fill="#fff" font-size="12">Cốc trái: dd Zn²⁺</text>
+              <text x="250" y="125" text-anchor="middle" fill="#fff" font-size="12">Cốc phải: dd Sn²⁺</text>
+              <text x="108" y="96" text-anchor="middle" fill="#86efac" font-size="12" font-weight="bold" id="ionAnim">↙ NO₃⁻</text>
+            </svg>
+            <p style="font-size:15.5px;font-weight:800;margin:8px 0 4px;color:#b91c1c">❓ Câu hỏi trọng tâm: Khi pin phóng điện, ion nào từ cầu muối KNO₃ chạy vào cốc bên trái (anode)?</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn primary sm" onclick="pickBridgeIon('NO3-',true)">Ion âm NO₃⁻</button>
+              <button class="btn ghost sm" onclick="pickBridgeIon('K+',false)">Ion dương K⁺</button>
+              <button class="btn ghost sm" onclick="pickBridgeIon('Zn2+',false)">Ion Zn²⁺</button>
+            </div>
+            <div class="fb-box" id="bridgeFb"></div>
+          </div>
+
+          <div>
+            <!-- Check-out 1 -> 5 -->
+            <div class="card-light" style="text-align:center;background:#fefce8;border-color:#f59e0b">
+              <h4 style="margin:0 0 4px;color:#92400e;font-size:17px">📊 Check-out cuối tiết: Mức độ hiểu bài của em (1 → 5)</h4>
+              <p style="font-size:14px;margin:0 0 6px;color:#713f12">Bấm chọn mức độ hiểu bài từ 1 đến 5 trước khi kết thúc tiết học:</p>
+              <div class="rate-row" id="rateRow">
+                <button class="rate-btn" onclick="pickRate(this,1)">1</button>
+                <button class="rate-btn" onclick="pickRate(this,2)">2</button>
+                <button class="rate-btn" onclick="pickRate(this,3)">3</button>
+                <button class="rate-btn" onclick="pickRate(this,4)">4</button>
+                <button class="rate-btn" onclick="pickRate(this,5)">5</button>
+              </div>
+              <div id="rateMsg" style="font-weight:800;color:#15803d;font-size:15px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phụ đề lời thoại GV -->
+      <div class="sub-bar">
+        🎙️ <b>Lời giảng GV:</b> <span id="subText">Chào cả lớp! Trong vòng 30 giây, các em hãy nhận diện bình ắc quy trên màn hình kèm 1 ưu điểm hoặc 1 nhược điểm nhé!</span>
+      </div>
+    </div>
+
+    <!-- Thanh điều khiển Video & Timeline 5 điểm dừng -->
+    <div class="v-controls">
+      <div class="v-timeline" id="vTimeline" onclick="clickTimeline(event)">
+        <div class="v-track" id="vTrack">
+          <div class="v-fill" id="vFill" style="width:10%"></div>
+          <div class="v-marker" id="vm0" style="left:12%" title="HĐ 1: Nhìn hình bắt bệnh (5p)" onclick="event.stopPropagation();switchAct(0)"></div>
+          <div class="v-marker" id="vm1" style="left:35%" title="HĐ 2: Ghép mảnh sơ đồ tư duy (12p)" onclick="event.stopPropagation();switchAct(1)"></div>
+          <div class="v-marker" id="vm2" style="left:58%" title="HĐ 3 (Chặng 1): Olympia 10s (7p)" onclick="event.stopPropagation();switchAct(2)"></div>
+          <div class="v-marker" id="vm3" style="left:80%" title="HĐ 3 (Chặng 2): Bài tập SGK & Đúng/Sai (11p)" onclick="event.stopPropagation();switchAct(3)"></div>
+          <div class="v-marker" id="vm4" style="left:98%" title="HĐ 4: Pin Zn-Sn & Check-out (10p)" onclick="event.stopPropagation();switchAct(4)"></div>
+        </div>
+      </div>
+      <div class="v-bar">
+        <div class="v-left">
+          <button class="vbtn play" id="btnPlayNar" onclick="toggleNarration()">▶ Phát lời giảng</button>
+          <button class="vbtn" onclick="switchAct(Math.max(0,curAct-1))">⏮ HĐ trước</button>
+          <button class="vbtn" onclick="switchAct(Math.min(4,curAct+1))">HĐ tiếp ⏭</button>
+        </div>
+        <div class="v-right">
+          <button class="vbtn" id="btnVoiceToggle" onclick="toggleVoiceMute()">🔊 Giọng đọc: Bật</button>
+          <button class="vbtn" onclick="toggleFull()">⛶ Toàn màn hình</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ============================================================================
+   KỊCH BẢN LỜI THOẠI GV CHO 5 PHÂN ĐOẠN (ĐÚNG KỊCH BẢN 45 PHÚT TRÊN OLM)
+   ============================================================================ */
+const ACT_META = [
+  {
+    tag: "Hoạt động 1 (5 phút) · Khởi động: “Nhìn hình bắt bệnh”",
+    pct: 12,
+    speech: "Chào cả lớp! Để mở đầu tiết ôn tập Chương 5 hôm nay, trên màn hình là một vật dụng rất quen thuộc. Trong vòng 30 giây, các em hãy gõ thật nhanh tên gọi của thiết bị này kèm 1 ưu điểm hoặc 1 nhược điểm của nó nhé!"
+  },
+  {
+    tag: "Hoạt động 2 (12 phút) · Hệ thống hóa: “Ghép mảnh sơ đồ tư duy”",
+    pct: 35,
+    speech: "Chương 5 gồm 2 nhánh: Nguồn điện hóa học và Điện phân. Các em hãy ghép 4 từ khóa vào sơ đồ và ghi nhớ 2 quy tắc."
+  },
+  {
+    tag: "Hoạt động 3 – Chặng 1 (7 phút) · Đường lên đỉnh Olympia (10 giây/câu)",
+    pct: 58,
+    speech: "Bây giờ chúng ta bước vào Chặng 1 Vượt chướng ngại vật: 10 câu trắc nghiệm nhanh Đường lên đỉnh Olympia. Mỗi câu có 10 giây, các em bấm chọn nhanh chữ cái A, B, C hoặc D nhé!"
+  },
+  {
+    tag: "Hoạt động 3 – Chặng 2 (11 phút) · Giải quyết bài tập SGK & Đúng/Sai",
+    pct: 80,
+    speech: "Chặng 2: Các em có 6 phút chuẩn bị giấy nháp và máy tính cầm tay để hoàn thành 3 bài tập trọng tâm: Câu 1, Câu 2 sách giáo khoa và Câu trắc nghiệm Đúng – Sai về điện phân dung dịch NaCl không màng ngăn!"
+  },
+  {
+    tag: "Hoạt động 4 (10 phút) · Vận dụng Pin Zn – Sn & Check-out cuối tiết",
+    pct: 98,
+    speech: "Hoạt động cuối cùng: Các em quan sát sơ đồ pin kẽm – thiếc có cầu muối KNO3. Khi pin phóng điện, ion nào từ cầu muối KNO3 sẽ chạy vào cốc bên trái đựng kẽm sunfat? Hãy chọn đáp án và đánh giá mức độ hiểu bài từ 1 đến 5 nhé!"
+  }
+];
+
+let curAct = 0;
+let totalScore = 0;
+let voiceMuted = false;
+let isSpeaking = false;
+const doneActs = new Set();
+const scoredItems = new Set();
+
+function addScore(key, pts){
+  if(scoredItems.has(key)) return;
+  scoredItems.add(key);
+  totalScore += pts;
+  document.getElementById('totalScoreBadge').textContent = '⭐ Điểm tương tác: ' + totalScore;
+}
+
+function markActDone(idx){
+  doneActs.add(idx);
+  document.querySelectorAll('.act-tab')[idx].classList.add('done');
+  const vm = document.getElementById('vm' + idx);
+  if(vm) vm.classList.add('done');
+}
+
+function switchAct(idx){
+  stopSpeech();
+  curAct = idx;
+  document.querySelectorAll('.act-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.act-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.getElementById('stageActTag').textContent = ACT_META[idx].tag;
+  document.getElementById('subText').textContent = ACT_META[idx].speech;
+  document.getElementById('vFill').style.width = ACT_META[idx].pct + '%';
+  document.getElementById('progBadge').textContent = `📍 Hoạt động: ${idx+1} / 5`;
+}
+
+function clickTimeline(e){
+  const rect = document.getElementById('vTimeline').getBoundingClientRect();
+  const r = (e.clientX - rect.left) / rect.width;
+  if(r < 0.23) switchAct(0);
+  else if(r < 0.46) switchAct(1);
+  else if(r < 0.69) switchAct(2);
+  else if(r < 0.89) switchAct(3);
+  else switchAct(4);
+}
+
+/* Lời giảng giọng đọc tiếng Việt */
+function toggleNarration(){
+  if(isSpeaking){ stopSpeech(); return; }
+  speakText(ACT_META[curAct].speech);
+}
+function speakText(txt){
+  document.getElementById('subText').textContent = txt;
+  if(voiceMuted || !('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'vi-VN';
+    u.onstart = () => {
+      isSpeaking = true;
+      document.getElementById('btnPlayNar').textContent = '⏸ Dừng lời giảng';
+      document.getElementById('liveDot').classList.remove('paused');
+    };
+    u.onend = () => {
+      isSpeaking = false;
+      document.getElementById('btnPlayNar').textContent = '▶ Phát lời giảng';
+      document.getElementById('liveDot').classList.add('paused');
+    };
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeech(){
+  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+  isSpeaking = false;
+  document.getElementById('btnPlayNar').textContent = '▶ Phát lời giảng';
+  document.getElementById('liveDot').classList.add('paused');
+}
+function toggleVoiceMute(){
+  voiceMuted = !voiceMuted;
+  document.getElementById('btnVoiceToggle').textContent = voiceMuted ? '🔇 Giọng đọc: Tắt' : '🔊 Giọng đọc: Bật';
+  if(voiceMuted) stopSpeech();
+}
+function toggleFull(){
+  const el = document.getElementById('playerBox');
+  if(!document.fullscreenElement){ if(el.requestFullscreen) el.requestFullscreen(); }
+  else { if(document.exitFullscreen) document.exitFullscreen(); }
+}
+
+/* ==================== HĐ 1: ĐẾM NGƯỢC 30 GIÂY & NHÌN HÌNH BẮT BỆNH ==================== */
+let t30Int = null;
+function startTimer30(){
+  clearInterval(t30Int);
+  let s = 30;
+  const el = document.getElementById('t30');
+  el.textContent = '⏱ ' + s + 's';
+  el.classList.remove('urgent');
+  t30Int = setInterval(() => {
+    s--;
+    el.textContent = '⏱ ' + s + 's';
+    if(s <= 10) el.classList.add('urgent');
+    if(s <= 0){
+      clearInterval(t30Int);
+      el.textContent = '⏰ Hết 30s!';
+      toggleSlide3(true);
+    }
+  }, 1000);
+}
+function submitAct1(){
+  const v = document.getElementById('act1Input').value.trim().toLowerCase();
+  const fb = document.getElementById('act1Fb');
+  if(!v){
+    fb.className = 'fb-box show bad';
+    fb.textContent = '⚠️ Em hãy gõ tên loại ắc quy kèm 1 ưu/nhược điểm vào ô nhé!';
+    return;
+  }
+  fb.className = 'fb-box show ok';
+  fb.innerHTML = '🎉 <b>Tuyệt vời (+2 điểm tương tác)!</b> Đây chính là <b>Ắc quy chì</b>. Em xem bảng chuẩn hóa Ưu – Nhược điểm ở ngay bên dưới nhé!';
+  document.getElementById('slide3Box').style.display = 'block';
+  addScore('act1', 2);
+  markActDone(0);
+}
+function toggleSlide3(forceShow){
+  const b = document.getElementById('slide3Box');
+  b.style.display = (forceShow || b.style.display === 'none') ? 'block' : 'none';
+  markActDone(0);
+}
+
+/* ==================== HĐ 2: GHÉP MẢNH SƠ ĐỒ TƯ DUY & CHỐT 2 QUY TẮC ==================== */
+let selectedChip = null;
+let t5Int = null;
+function start5s(){
+  clearInterval(t5Int);
+  let s = 5;
+  const el = document.getElementById('t5s');
+  el.textContent = '⏱ ' + s + 's';
+  el.classList.add('urgent');
+  t5Int = setInterval(() => {
+    s--;
+    el.textContent = '⏱ ' + s + 's';
+    if(s <= 0){ clearInterval(t5Int); el.textContent = '⏰ 0s!'; }
+  }, 1000);
+}
+function pickChip(el){
+  document.querySelectorAll('#chipBank .chip').forEach(c => c.style.outline = 'none');
+  selectedChip = el;
+  el.style.outline = '3px solid #fff';
+}
+function fillSlot(slotEl){
+  if(slotEl.classList.contains('filled')) return;
+  const fb = document.getElementById('mmFb');
+  if(!selectedChip){
+    // Nếu chưa chọn mảnh bên trên, tự động mở mảnh đúng khi bấm trực tiếp (tiện cho GV chiếu/điện thoại)
+    slotEl.textContent = '✔ ' + slotEl.dataset.ans;
+    slotEl.classList.add('filled');
+    document.querySelectorAll('#chipBank .chip').forEach(c => {
+      if(c.dataset.val === slotEl.dataset.ans) c.classList.add('used');
+    });
+    addScore('mm-' + slotEl.dataset.ans, 1);
+    checkAllMM();
+    return;
+  }
+  if(selectedChip.dataset.val === slotEl.dataset.ans){
+    slotEl.textContent = '✔ ' + slotEl.dataset.ans;
+    slotEl.classList.add('filled');
+    selectedChip.classList.add('used');
+    selectedChip.style.outline = 'none';
+    selectedChip = null;
+    fb.className = 'fb-box show ok';
+    fb.textContent = '✔ Chính xác! Đã ghép đúng mảnh "' + slotEl.dataset.ans + '".';
+    addScore('mm-' + slotEl.dataset.ans, 1);
+    checkAllMM();
+  } else {
+    fb.className = 'fb-box show bad';
+    fb.textContent = '✘ Mảnh ghép này chưa khớp với nhánh đó, em chọn ô khác nhé!';
+  }
+}
+function revealAllMM(){
+  document.querySelectorAll('.mm-slot').forEach(s => {
+    s.textContent = '✔ ' + s.dataset.ans;
+    s.classList.add('filled');
+  });
+  document.querySelectorAll('#chipBank .chip').forEach(c => c.classList.add('used'));
+}
+function checkAllMM(){
+  const allFilled = [...document.querySelectorAll('.mm-slot')].every(s => s.classList.contains('filled'));
+  if(allFilled){
+    const fb = document.getElementById('mmFb');
+    fb.className = 'fb-box show ok';
+    fb.textContent = '🎉 Đã ghép hoàn chỉnh Sơ đồ tư duy Chương 5! Bây giờ em hãy chốt 2 quy tắc sống còn bên dưới.';
+  }
+}
+function checkRules(){
+  const r1 = document.getElementById('rule1Sel').value;
+  const r2 = document.getElementById('rule2Sel').value;
+  const fb = document.getElementById('ruleFb');
+  if(r1 === 'ok' && r2 === 'ok'){
+    fb.className = 'fb-box show ok';
+    fb.innerHTML = '✔ <b>Chính xác (+2 điểm)!</b> Nhớ kỹ: <b>E°pin = E°cathode − E°anode</b> (với <b>E là thế điện cực</b>; E°lớn − E°bé) và <b>“Anode – Oxi hóa”</b>!';
+    addScore('rules', 2);
+    markActDone(1);
+  } else {
+    fb.className = 'fb-box show bad';
+    fb.textContent = '✘ Em kiểm tra lại 2 quy tắc nhé: E°pin = E°cathode − E°anode và tại Anode luôn xảy ra sự Oxi hóa!';
+  }
+}
+
+/* ==================== HĐ 3 - CHẶNG 1: 10 CÂU OLYMPIA (ĐÃ THAY CÂU 10 TRÙNG) ==================== */
+const OLY_QS = [
+  {q: "Câu 1: Hoàn thành phương trình cân bằng trên điện cực kim loại: Mⁿ⁺ + ___ e ⇌ M", opts: ["1", "2", "n", "2n"], a: 2, ex: "✔ Đáp án C (n): Mⁿ⁺ + ne ⇌ M."},
+  {q: "Câu 2: Ứng với mỗi cặp oxi hóa – khử có thể thiết lập một điện cực, tại đó tồn tại cân bằng giữa:", opts: ["Các dạng oxi hóa.", "Dạng oxi hóa và dạng khử.", "Các dạng khử.", "Các dung môi trong dung dịch."], a: 1, ex: "✔ Đáp án B: Tồn tại cân bằng giữa dạng oxi hóa và dạng khử."},
+  {q: "Câu 3: Với cặp Zn²⁺/Zn, thiết lập điện cực kẽm bằng cách cho thanh Zn tiếp xúc trực tiếp với dung dịch muối chứa ion:", opts: ["Zn²⁺", "Cu²⁺", "Ag⁺", "Al³⁺"], a: 0, ex: "✔ Đáp án A (Zn²⁺)."},
+  {q: "Câu 4: Đơn vị của thế điện cực chuẩn là:", opts: ["kg", "N", "m", "V"], a: 3, ex: "✔ Đáp án D: V (Vôn)."},
+  {q: "Câu 5: Dãy điện hóa được sử dụng trong:", opts: ["So sánh tính khử, tính oxi hóa giữa các cặp oxi hóa – khử.", "So sánh tính tan của kim loại.", "So sánh khối lượng riêng của kim loại.", "So sánh liên kết hydrogen của cặp oxi hóa – khử."], a: 0, ex: "✔ Đáp án A: So sánh tính khử, tính oxi hóa giữa các cặp oxi hóa – khử."},
+  {q: "Câu 6: Dòng điện sử dụng trong điện phân là:", opts: ["Dòng điện một chiều.", "Dòng điện xoay chiều.", "Năng lượng mặt trời.", "Năng lượng gió."], a: 0, ex: "✔ Đáp án A: Dòng điện một chiều (DC)."},
+  {q: "Câu 7: Phản ứng oxi hóa – khử trong quá trình điện phân:", opts: ["Chỉ xảy ra trong dung dịch.", "Không tự xảy ra.", "Chỉ xảy ra với kim loại mạnh.", "Không xảy ra với phi kim."], a: 1, ex: "✔ Đáp án B: Không tự xảy ra (nhờ dòng điện một chiều cưỡng bức)."},
+  {q: "Câu 8: Trong bình điện phân, tại cathode xảy ra quá trình:", opts: ["Thủy phân.", "Oxi hóa.", "Khử.", "Đông tụ."], a: 2, ex: "✔ Đáp án C: Tại cathode luôn xảy ra quá trình khử (Anode – Oxi hóa, Cathode – Khử)."},
+  {q: "Câu 9: Khi điện phân dung dịch NaCl với các điện cực trơ, ion Na⁺ di chuyển về:", opts: ["Thành bình điện phân.", "Đáy bình điện phân.", "Anode.", "Cathode."], a: 3, ex: "✔ Đáp án D: Ion dương Na⁺ di chuyển về cực âm (cathode)."},
+  {q: "Câu 10 (Thay câu trùng): Khi điện phân dung dịch chứa đồng thời các ion Cu²⁺, Ag⁺, Fe²⁺, Zn²⁺, ion nào bị điện phân (bị khử) đầu tiên ở cathode?", opts: ["Zn²⁺", "Fe²⁺", "Cu²⁺", "Ag⁺"], a: 3, ex: "✔ Đáp án D (Ag⁺): Tại cathode, cation có tính oxi hóa mạnh hơn (E° lớn hơn) sẽ bị khử trước."}
+];
+let curOly = 0;
+const olySolved = new Set();
+let t10Int = null;
+
+function renderOly(){
+  clearInterval(t10Int);
+  document.getElementById('t10s').textContent = '⏱ 10s';
+  document.getElementById('t10s').classList.remove('urgent');
+
+  const item = OLY_QS[curOly];
+  document.getElementById('olyProgress').textContent = `🏔️ ĐƯỜNG LÊN ĐỈNH OLYMPIA · Câu ${curOly + 1} / 10`;
+  document.getElementById('olyQuestion').textContent = item.q;
+  const box = document.getElementById('olyOpts');
+  box.innerHTML = '';
+  const fb = document.getElementById('olyFb');
+  fb.className = 'fb-box'; fb.textContent = '';
+
+  const lets = ['A', 'B', 'C', 'D'];
+  item.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'abcd-btn';
+    b.innerHTML = `<span class="let">${lets[i]}</span> <span>${o}</span>`;
+    b.onclick = () => {
+      clearInterval(t10Int);
+      if(i === item.a){
+        b.classList.add('correct');
+        box.querySelectorAll('.abcd-btn').forEach(x => x.disabled = true);
+        fb.className = 'fb-box show ok';
+        fb.textContent = item.ex;
+        olySolved.add(curOly);
+        addScore('oly-' + curOly, 1);
+        document.getElementById('olyScoreTxt').textContent = `Đã trả lời đúng: ${olySolved.size} / 10`;
+        if(olySolved.size >= 8) markActDone(2);
+      } else {
+        b.classList.add('wrong');
+        b.disabled = true;
+        fb.className = 'fb-box show bad';
+        fb.textContent = '✘ Chưa đúng! Em chọn nhanh lại chữ cái khác nhé.';
+      }
+    };
+    box.appendChild(b);
+  });
+  document.getElementById('olyPrevBtn').disabled = (curOly === 0);
+  document.getElementById('olyNextBtn').disabled = (curOly === OLY_QS.length - 1);
+}
+function stepOly(d){
+  curOly = Math.max(0, Math.min(OLY_QS.length - 1, curOly + d));
+  renderOly();
+}
+function startOlyTimer(){
+  clearInterval(t10Int);
+  let s = 10;
+  const el = document.getElementById('t10s');
+  el.textContent = '⏱ 10s';
+  el.classList.remove('urgent');
+  t10Int = setInterval(() => {
+    s--;
+    el.textContent = '⏱ ' + s + 's';
+    if(s <= 3) el.classList.add('urgent');
+    if(s <= 0){ clearInterval(t10Int); el.textContent = '⏰ Hết giờ!'; }
+  }, 1000);
+}
+renderOly();
+
+/* ==================== HĐ 3 - CHẶNG 2: 3 BÀI TẬP SGK & ĐÚNG/SAI (6 PHÚT) ==================== */
+let t6Int = null, s6Left = 360;
+const tf3State = {};
+function toggle6m(){
+  const btn = document.getElementById('btn6m');
+  if(t6Int){ clearInterval(t6Int); t6Int = null; btn.textContent = '▶ Tiếp tục'; return; }
+  btn.textContent = '⏸ Tạm dừng';
+  t6Int = setInterval(() => {
+    if(s6Left > 0){
+      s6Left--;
+      const m = String(Math.floor(s6Left/60)).padStart(2,'0');
+      const s = String(s6Left%60).padStart(2,'0');
+      document.getElementById('t6m').textContent = `⏱ ${m}:${s}`;
+    } else {
+      clearInterval(t6Int); t6Int = null;
+      document.getElementById('t6m').textContent = '⏰ Hết 6p!';
+    }
+  }, 1000);
+}
+function pickTF3(btn, idx, val){
+  tf3State[idx] = val;
+  btn.closest('tr').querySelectorAll('.tf-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function checkChang2(){
+  let okCount = 0;
+  if(document.getElementById('sgk1a').value === 'A' && document.getElementById('sgk1bc').value === 'C') okCount++;
+  const v2c = document.getElementById('sgk2c').value.replace(',','.').trim();
+  if(document.getElementById('sgk2ab').value === 'ok' && (v2c === '0.636' || v2c === '0.637' || v2c === '0.64')) okCount++;
+  const ansTF = [true, false, false, true];
+  if([0,1,2,3].every(i => tf3State[i] === ansTF[i])) okCount++;
+
+  const fb = document.getElementById('chang2Fb');
+  if(okCount === 3){
+    fb.className = 'fb-box show ok';
+    fb.innerHTML = '🎉 <b>Xuất sắc! Em đã làm đúng cả 3/3 câu của Chặng 2 (+3 điểm)!</b>';
+    addScore('chang2', 3);
+    markActDone(3);
+  } else {
+    fb.className = 'fb-box show bad';
+    fb.innerHTML = `📊 Em đã làm đúng <b>${okCount} / 3 bài</b>. Bấm nút <b>"👁 Chiếu lời giải chi tiết"</b> bên cạnh để xem hướng dẫn cách bấm máy tính và giải thích từng ý nhé!`;
+  }
+}
+
+/* ==================== HĐ 4: VẬN DỤNG PIN Zn-Sn & CHECK-OUT ==================== */
+function pickBridgeIon(ion, isOk){
+  const fb = document.getElementById('bridgeFb');
+  if(isOk){
+    fb.className = 'fb-box show ok';
+    fb.innerHTML = '✔ <b>Chính xác (+2 điểm): Ion NO₃⁻!</b> Thanh Zn tan ra tạo thêm ion dương Zn²⁺ làm cốc bên trái dư điện tích dương → hút ion âm <b>NO₃⁻</b> từ cầu muối chạy sang để trung hòa điện.';
+    addScore('bridge', 2);
+    markActDone(4);
+  } else {
+    fb.className = 'fb-box show bad';
+    fb.textContent = '✘ Chưa đúng! Gợi ý: Ở cốc anode, thanh Zn tan ra tạo thêm ion dương Zn²⁺, vậy cần ion mang điện tích gì từ cầu muối chạy sang để trung hòa điện?';
+  }
+}
+function pickRate(btn, n){
+  document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const msgs = {
+    1: "Cảm ơn em! Em hãy xem lại Hoạt động 2 (2 quy tắc sống còn) để nắm chắc hơn nhé!",
+    2: "Cảm ơn em! Em luyện thêm các câu ở Chặng 1 và Chặng 2 nhé!",
+    3: "Tốt lắm! Em đã nắm được kiến thức cơ bản của Chương 5.",
+    4: "Rất tốt! Em vận dụng công thức E°pin và điện phân rất vững.",
+    5: "🎉 Tuyệt vời 5/5! Chúc mừng em đã làm chủ toàn bộ Chương 5 – Pin điện và điện phân!"
+  };
+  document.getElementById('rateMsg').textContent = msgs[n];
+  markActDone(4);
+}
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c5e551d7f5de9',t:'MTc5NjczOTE4Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c5e551d7f5de9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
